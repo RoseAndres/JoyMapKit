@@ -139,6 +139,22 @@ Set `appBundleIDs` to `["*"]` to match all applications. When multiple profiles 
 
 `mouse`, `scroll`, `wasd`, `arrows`, `disabled`
 
+### Layer Tap Actions
+
+A layer's activator can also do something when tapped. Add `tapAction` (any action) and, optionally, `tapTermMs` (default 200) to the layer:
+
+```json
+{
+  "name": "square",
+  "activator": { "type": "single", "element": "Button X" },
+  "tapAction": { "type": "keyPress", "keyCode": 51, "modifiers": [], "key": "Backspace" },
+  "tapTermMs": 200,
+  "bindings": [ ... ]
+}
+```
+
+Holding the activator still turns the layer on immediately. The tap action fires on release only if the press was no longer than `tapTermMs` and no other button was pressed in between, so using the layer never also triggers the tap.
+
 ### Held Modifier Buttons
 
 To hold Command, Shift, Option, Control, or Fn, bind a button to that modifier's key code with an empty `modifiers` array. Configure these bindings by editing your profile JSON; modifier keys are not yet listed in the app's key picker.

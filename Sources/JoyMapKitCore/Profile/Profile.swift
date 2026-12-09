@@ -72,6 +72,9 @@ public struct LayerConfig: Codable, Equatable {
     /// Longest press, in milliseconds, that still counts as a tap. Defaults to
     /// `LayerConfig.defaultTapTermMs`.
     public var tapTermMs: Int?
+    /// Tap-then-hold repeat: pressing the activator again shortly after a tap sends
+    /// `tapAction` and repeats it until release, instead of turning the layer on.
+    public var tapRepeat: TapRepeatConfig?
 
     public static let defaultTapTermMs = 200
 
@@ -80,13 +83,35 @@ public struct LayerConfig: Codable, Equatable {
         activator: InputSpec,
         bindings: [BindingConfig],
         tapAction: ActionConfig? = nil,
-        tapTermMs: Int? = nil
+        tapTermMs: Int? = nil,
+        tapRepeat: TapRepeatConfig? = nil
     ) {
         self.name = name
         self.activator = activator
         self.bindings = bindings
         self.tapAction = tapAction
         self.tapTermMs = tapTermMs
+        self.tapRepeat = tapRepeat
+    }
+}
+
+/// Timing for a layer's tap-then-hold repeat. Every field is optional.
+public struct TapRepeatConfig: Codable, Equatable {
+    /// How soon after a tap, in milliseconds, a new press starts repeating. Default 200.
+    public var quickTapMs: Int?
+    /// Delay before the first repeat, in milliseconds. Default 250.
+    public var delayMs: Int?
+    /// Time between repeats, in milliseconds. Default 50.
+    public var intervalMs: Int?
+
+    public static let defaultQuickTapMs = 200
+    public static let defaultDelayMs = 250
+    public static let defaultIntervalMs = 50
+
+    public init(quickTapMs: Int? = nil, delayMs: Int? = nil, intervalMs: Int? = nil) {
+        self.quickTapMs = quickTapMs
+        self.delayMs = delayMs
+        self.intervalMs = intervalMs
     }
 }
 

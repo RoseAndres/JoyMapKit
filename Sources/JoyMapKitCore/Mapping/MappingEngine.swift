@@ -47,6 +47,10 @@ public final class MappingEngine {
         var interrupted: Bool
     }
     private var pendingLayerTaps: [String: PendingLayerTap] = [:]
+    /// When each activator last produced a tap, for tap-then-hold repeat.
+    private var lastLayerTapAt: [String: TimeInterval] = [:]
+    /// Activators currently repeating their tap action, with the action and its timer.
+    private var tapRepeats: [String: (action: ActionConfig, timer: Timer?)] = [:]
 
     /// Monotonic clock in seconds; replaceable in tests.
     var now: () -> TimeInterval = { ProcessInfo.processInfo.systemUptime }
@@ -99,6 +103,7 @@ public final class MappingEngine {
         releaseAllHeldKeys()
         layerManager.deactivateAll()
         pendingLayerTaps.removeAll()
+        lastLayerTapAt.removeAll()
         invalidateAllWhileHeldTimers()
         clearTurboState()
 
@@ -187,6 +192,7 @@ public final class MappingEngine {
     public func releaseAllHeldKeys() {
         chordDetector.reset()
         pendingLayerTaps.removeAll()
+        stopAllTapRepeats()
         let held = Array(heldBindings.values)
         let chords = Array(activeChordActions.values)
         heldBindings.removeAll()
@@ -358,15 +364,21 @@ public final class MappingEngine {
         for layer in profile.layers {
             if case .single(let activatorElement) = layer.activator, activatorElement == elementName {
                 if pressed {
+                    // Repeated reports while already repeating the tap action.
+                    if tapRepeats[elementName] != nil { return true }
                     // A new press of this activator counts as using any other held activator.
                     if !layerManager.isActive(layer.name) {
                         interruptPendingLayerTaps()
+                        if startTapRepeatIfQuickTap(elementName: elementName, layer: layer) {
+                            return true
+                        }
                     }
                     layerManager.activate(layer.name)
                     if layer.tapAction != nil, pendingLayerTaps[elementName] == nil {
                         pendingLayerTaps[elementName] = PendingLayerTap(pressedAt: now(), interrupted: false)
                     }
                 } else {
+                    if stopTapRepeat(for: elementName) { return true }
                     layerManager.deactivate(layer.name)
                     if let pending = pendingLayerTaps.removeValue(forKey: elementName),
                        !pending.interrupted,
@@ -375,6 +387,7 @@ public final class MappingEngine {
                         if (now() - pending.pressedAt) * 1000 <= Double(termMs) {
                             dispatch(tapAction, pressed: true)
                             dispatch(tapAction, pressed: false)
+                            lastLayerTapAt[elementName] = now()
                         }
                     }
                 }
@@ -382,6 +395,51 @@ public final class MappingEngine {
             }
         }
         return false
+    }
+
+    /// Starts repeating the layer's tap action if this press follows a tap closely enough.
+    private func startTapRepeatIfQuickTap(elementName: String, layer: LayerConfig) -> Bool {
+        guard let tapAction = layer.tapAction,
+              let repeatConfig = layer.tapRepeat,
+              let lastTap = lastLayerTapAt.removeValue(forKey: elementName) else { return false }
+        let quickTapMs = repeatConfig.quickTapMs ?? TapRepeatConfig.defaultQuickTapMs
+        guard (now() - lastTap) * 1000 <= Double(quickTapMs) else { return false }
+
+        dispatch(tapAction, pressed: true)
+        tapRepeats[elementName] = (tapAction, nil)
+        let delay = Double(max(repeatConfig.delayMs ?? TapRepeatConfig.defaultDelayMs, 0)) / 1000
+        let interval = Double(max(repeatConfig.intervalMs ?? TapRepeatConfig.defaultIntervalMs, 10)) / 1000
+        let delayTimer = Timer.scheduledTimer(withTimeInterval: delay, repeats: false) { [weak self] _ in
+            guard let self, self.tapRepeats[elementName] != nil else { return }
+            self.repeatTap(tapAction)
+            let repeatTimer = Timer.scheduledTimer(withTimeInterval: interval, repeats: true) { [weak self] _ in
+                self?.repeatTap(tapAction)
+            }
+            self.tapRepeats[elementName]?.timer = repeatTimer
+        }
+        tapRepeats[elementName]?.timer = delayTimer
+        return true
+    }
+
+    /// Release then press, like a held key auto-repeating.
+    private func repeatTap(_ action: ActionConfig) {
+        dispatch(action, pressed: false)
+        dispatch(action, pressed: true)
+    }
+
+    /// Ends a tap repeat for this activator, releasing the action. Returns false if none was running.
+    @discardableResult
+    private func stopTapRepeat(for elementName: String) -> Bool {
+        guard let active = tapRepeats.removeValue(forKey: elementName) else { return false }
+        active.timer?.invalidate()
+        dispatch(active.action, pressed: false)
+        return true
+    }
+
+    private func stopAllTapRepeats() {
+        for elementName in Array(tapRepeats.keys) {
+            stopTapRepeat(for: elementName)
+        }
     }
 
     private func interruptPendingLayerTaps() {

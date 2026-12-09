@@ -155,6 +155,14 @@ A layer's activator can also do something when tapped. Add `tapAction` (any acti
 
 Holding the activator still turns the layer on immediately. The tap action fires on release only if the press was no longer than `tapTermMs` and no other button was pressed in between, so using the layer never also triggers the tap.
 
+To repeat the tap action, add `tapRepeat` (all fields optional):
+
+```json
+"tapRepeat": { "quickTapMs": 200, "delayMs": 250, "intervalMs": 50 }
+```
+
+Tap the activator, then press and hold it again within `quickTapMs`. The tap action fires immediately, starts repeating after `delayMs`, then repeats every `intervalMs` until you let go. During that second press the layer stays off. A press that doesn't follow a tap closely enough is a normal layer hold.
+
 ### Held Modifier Buttons
 
 To hold Command, Shift, Option, Control, or Fn, bind a button to that modifier's key code with an empty `modifiers` array. Configure these bindings by editing your profile JSON; modifier keys are not yet listed in the app's key picker.

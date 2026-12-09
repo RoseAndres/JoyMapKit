@@ -14,6 +14,9 @@ public struct Profile: Codable, Identifiable, Equatable {
     public var triggers: [String: TriggerConfig]
     public var turboButton: String?
     public var turboRateMs: Int?
+    /// Per-element analog value above which a button binding counts as pressed, such as
+    /// `"Left Trigger": 0.3`. Elements not listed use `MappingEngine.defaultPressThreshold`.
+    public var pressThresholds: [String: Double]?
 
     public init(
         id: UUID = UUID(),
@@ -27,7 +30,8 @@ public struct Profile: Codable, Identifiable, Equatable {
         sticks: [String: StickConfig] = [:],
         triggers: [String: TriggerConfig] = [:],
         turboButton: String? = nil,
-        turboRateMs: Int? = nil
+        turboRateMs: Int? = nil,
+        pressThresholds: [String: Double]? = nil
     ) {
         self.id = id
         self.name = name
@@ -41,6 +45,7 @@ public struct Profile: Codable, Identifiable, Equatable {
         self.triggers = triggers
         self.turboButton = turboButton
         self.turboRateMs = turboRateMs
+        self.pressThresholds = pressThresholds
     }
 }
 

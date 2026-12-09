@@ -126,6 +126,18 @@ public final class MappingEngine {
         }
     }
 
+    /// Analog value above which a button binding counts as pressed, unless the profile's
+    /// `pressThresholds` sets one for that element.
+    public static let defaultPressThreshold: Float = 0.1
+
+    /// The press threshold for `elementName`, clamped so the input can still register.
+    static func pressThreshold(for elementName: String, in profile: Profile) -> Float {
+        guard let threshold = profile.pressThresholds?[elementName], threshold.isFinite else {
+            return defaultPressThreshold
+        }
+        return Float(min(max(threshold, 0), 0.99))
+    }
+
     /// Handle an input event from a controller.
     public func handleInput(elementName: String, value: Float, from controller: ControllerHandle) {
         guard let profile = activeProfile else { return }
@@ -135,7 +147,7 @@ public final class MappingEngine {
             return
         }
 
-        let pressed = value > 0.1
+        let pressed = value > Self.pressThreshold(for: elementName, in: profile)
 
         // 2. Handle turbo modifier button
         if let turboButton = profile.turboButton, elementName == turboButton {

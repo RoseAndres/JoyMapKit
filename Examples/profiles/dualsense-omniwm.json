@@ -1,0 +1,404 @@
+{
+  "id": "27F5699A-620F-480B-8376-ED1032458CAB",
+  "name": "dualsense-omniwm",
+  "version": 1,
+  "metadata": {
+    "author": "RoseAndres",
+    "description": "DualSense desktop profile for the OmniWM tiling window manager (niri layout) with Hyper = Ctrl+Opt+Cmd. L1/R1 focus windows; hold Square for a window layer: L1/R1 move, D-pad resize, L2 close, R2 fullscreen. Tap Square for Backspace, tap then hold to repeat it. L2/R2 right/left click, left stick mouse, right stick scroll."
+  },
+  "appBundleIDs": [
+    "*"
+  ],
+  "bindings": [
+    {
+      "action": {
+        "key": "Return",
+        "keyCode": 36,
+        "modifiers": [
+          "fn"
+        ],
+        "type": "keyPress"
+      },
+      "input": {
+        "element": "Button A",
+        "type": "single"
+      }
+    },
+    {
+      "action": {
+        "key": "Escape",
+        "keyCode": 53,
+        "modifiers": [
+          "fn"
+        ],
+        "type": "keyPress"
+      },
+      "input": {
+        "element": "Button B",
+        "type": "single"
+      }
+    },
+    {
+      "action": {
+        "key": "Up Arrow",
+        "keyCode": 126,
+        "modifiers": [
+          "fn"
+        ],
+        "type": "keyPress"
+      },
+      "input": {
+        "element": "Direction Pad Up",
+        "type": "single"
+      }
+    },
+    {
+      "action": {
+        "key": "Down Arrow",
+        "keyCode": 125,
+        "modifiers": [
+          "fn"
+        ],
+        "type": "keyPress"
+      },
+      "input": {
+        "element": "Direction Pad Down",
+        "type": "single"
+      }
+    },
+    {
+      "action": {
+        "key": "Left Arrow",
+        "keyCode": 123,
+        "modifiers": [
+          "fn"
+        ],
+        "type": "keyPress"
+      },
+      "input": {
+        "element": "Direction Pad Left",
+        "type": "single"
+      }
+    },
+    {
+      "action": {
+        "key": "Right Arrow",
+        "keyCode": 124,
+        "modifiers": [
+          "fn"
+        ],
+        "type": "keyPress"
+      },
+      "input": {
+        "element": "Direction Pad Right",
+        "type": "single"
+      }
+    },
+    {
+      "action": {
+        "key": "Escape",
+        "keyCode": 53,
+        "modifiers": [
+          "fn"
+        ],
+        "type": "keyPress"
+      },
+      "input": {
+        "element": "Button Menu",
+        "type": "single"
+      }
+    },
+    {
+      "action": {
+        "key": "Hyper+Left (OmniWM focus left)",
+        "keyCode": 123,
+        "modifiers": [
+          "control",
+          "option",
+          "command",
+          "fn"
+        ],
+        "type": "keyPress"
+      },
+      "input": {
+        "element": "Left Shoulder",
+        "type": "single"
+      }
+    },
+    {
+      "action": {
+        "key": "Hyper+Right (OmniWM focus right)",
+        "keyCode": 124,
+        "modifiers": [
+          "control",
+          "option",
+          "command",
+          "fn"
+        ],
+        "type": "keyPress"
+      },
+      "input": {
+        "element": "Right Shoulder",
+        "type": "single"
+      }
+    },
+    {
+      "action": {
+        "key": "Tab",
+        "keyCode": 48,
+        "modifiers": [
+          "fn"
+        ],
+        "type": "keyPress"
+      },
+      "input": {
+        "element": "Button Y",
+        "type": "single"
+      }
+    },
+    {
+      "action": {
+        "button": "right",
+        "type": "mouseClick"
+      },
+      "input": {
+        "element": "Left Trigger",
+        "type": "single"
+      }
+    },
+    {
+      "action": {
+        "button": "left",
+        "type": "mouseClick"
+      },
+      "input": {
+        "element": "Right Trigger",
+        "type": "single"
+      }
+    },
+    {
+      "action": {
+        "key": "Return",
+        "keyCode": 36,
+        "modifiers": [],
+        "type": "keyPress"
+      },
+      "input": {
+        "element": "Right Thumbstick Button",
+        "type": "single"
+      }
+    },
+    {
+      "action": {
+        "key": "Shift+Return",
+        "keyCode": 36,
+        "modifiers": [
+          "shift"
+        ],
+        "type": "keyPress"
+      },
+      "input": {
+        "element": "Left Thumbstick Button",
+        "type": "single"
+      }
+    }
+  ],
+  "layers": [
+    {
+      "activator": {
+        "element": "Button X",
+        "type": "single"
+      },
+      "bindings": [
+        {
+          "action": {
+            "key": "Hyper+Shift+Left (OmniWM move left)",
+            "keyCode": 123,
+            "modifiers": [
+              "control",
+              "option",
+              "command",
+              "shift",
+              "fn"
+            ],
+            "type": "keyPress"
+          },
+          "input": {
+            "element": "Left Shoulder",
+            "type": "single"
+          }
+        },
+        {
+          "action": {
+            "key": "Hyper+Shift+Right (OmniWM move right)",
+            "keyCode": 124,
+            "modifiers": [
+              "control",
+              "option",
+              "command",
+              "shift",
+              "fn"
+            ],
+            "type": "keyPress"
+          },
+          "input": {
+            "element": "Right Shoulder",
+            "type": "single"
+          }
+        },
+        {
+          "action": {
+            "key": "Hyper+Minus (OmniWM column narrower)",
+            "keyCode": 27,
+            "modifiers": [
+              "control",
+              "option",
+              "command"
+            ],
+            "type": "keyPress"
+          },
+          "holdBehavior": {
+            "repeatIntervalMs": 150,
+            "type": "whileHeld"
+          },
+          "input": {
+            "element": "Direction Pad Left",
+            "type": "single"
+          }
+        },
+        {
+          "action": {
+            "key": "Hyper+Equal (OmniWM column wider)",
+            "keyCode": 24,
+            "modifiers": [
+              "control",
+              "option",
+              "command"
+            ],
+            "type": "keyPress"
+          },
+          "holdBehavior": {
+            "repeatIntervalMs": 150,
+            "type": "whileHeld"
+          },
+          "input": {
+            "element": "Direction Pad Right",
+            "type": "single"
+          }
+        },
+        {
+          "action": {
+            "key": "Hyper+Shift+Equal (OmniWM window taller)",
+            "keyCode": 24,
+            "modifiers": [
+              "control",
+              "option",
+              "command",
+              "shift"
+            ],
+            "type": "keyPress"
+          },
+          "holdBehavior": {
+            "repeatIntervalMs": 150,
+            "type": "whileHeld"
+          },
+          "input": {
+            "element": "Direction Pad Up",
+            "type": "single"
+          }
+        },
+        {
+          "action": {
+            "key": "Hyper+Shift+Minus (OmniWM window shorter)",
+            "keyCode": 27,
+            "modifiers": [
+              "control",
+              "option",
+              "command",
+              "shift"
+            ],
+            "type": "keyPress"
+          },
+          "holdBehavior": {
+            "repeatIntervalMs": 150,
+            "type": "whileHeld"
+          },
+          "input": {
+            "element": "Direction Pad Down",
+            "type": "single"
+          }
+        },
+        {
+          "action": {
+            "key": "Hyper+W (OmniWM close window)",
+            "keyCode": 13,
+            "modifiers": [
+              "control",
+              "option",
+              "command"
+            ],
+            "type": "keyPress"
+          },
+          "input": {
+            "element": "Left Trigger",
+            "type": "single"
+          }
+        },
+        {
+          "action": {
+            "key": "Hyper+Return (OmniWM fullscreen)",
+            "keyCode": 36,
+            "modifiers": [
+              "control",
+              "option",
+              "command"
+            ],
+            "type": "keyPress"
+          },
+          "input": {
+            "element": "Right Trigger",
+            "type": "single"
+          }
+        }
+      ],
+      "name": "square-move",
+      "tapAction": {
+        "key": "Backspace",
+        "keyCode": 51,
+        "modifiers": [],
+        "type": "keyPress"
+      },
+      "tapRepeat": {
+        "delayMs": 250,
+        "intervalMs": 50,
+        "quickTapMs": 200
+      }
+    }
+  ],
+  "pressThresholds": {
+    "Left Trigger": 0.3,
+    "Right Trigger": 0.3
+  },
+  "sticks": {
+    "Left Thumbstick": {
+      "deadzone": 0.15,
+      "mode": "mouse",
+      "outerDeadzone": 0.95,
+      "responseCurve": {
+        "type": "linear"
+      },
+      "scrollSpeed": 5,
+      "sensitivity": 1
+    },
+    "Right Thumbstick": {
+      "deadzone": 0.1,
+      "mode": "scroll",
+      "outerDeadzone": 0.95,
+      "responseCurve": {
+        "type": "quadratic"
+      },
+      "sensitivity": 1.5
+    }
+  },
+  "triggers": {}
+}

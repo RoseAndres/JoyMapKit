@@ -71,11 +71,27 @@ public struct LayerConfig: Codable, Equatable {
     public var name: String
     public var activator: InputSpec
     public var bindings: [BindingConfig]
+    /// Action sent when the activator is tapped: released within `tapTermMs` without any
+    /// other button being pressed meanwhile. Holding still activates the layer immediately.
+    public var tapAction: ActionConfig?
+    /// Longest press, in milliseconds, that still counts as a tap. Defaults to
+    /// `LayerConfig.defaultTapTermMs`.
+    public var tapTermMs: Int?
 
-    public init(name: String, activator: InputSpec, bindings: [BindingConfig]) {
+    public static let defaultTapTermMs = 200
+
+    public init(
+        name: String,
+        activator: InputSpec,
+        bindings: [BindingConfig],
+        tapAction: ActionConfig? = nil,
+        tapTermMs: Int? = nil
+    ) {
         self.name = name
         self.activator = activator
         self.bindings = bindings
+        self.tapAction = tapAction
+        self.tapTermMs = tapTermMs
     }
 }
 

@@ -40,6 +40,16 @@ public final class MappingEngine {
     private var turboElements: Set<String> = []
     /// Whether the turbo modifier button is currently held.
     private var turboButtonHeld: Bool = false
+
+    /// Layer activators currently held that may still resolve to a tap, keyed by element.
+    private struct PendingLayerTap {
+        let pressedAt: TimeInterval
+        var interrupted: Bool
+    }
+    private var pendingLayerTaps: [String: PendingLayerTap] = [:]
+
+    /// Monotonic clock in seconds; replaceable in tests.
+    var now: () -> TimeInterval = { ProcessInfo.processInfo.systemUptime }
     /// Timers for turbo rapid-fire, keyed by element name.
     private var turboTimers: [String: Timer] = [:]
     /// The turbo rate for the active profile (milliseconds between fires).
@@ -88,6 +98,7 @@ public final class MappingEngine {
     public func setProfile(_ profile: Profile?) {
         releaseAllHeldKeys()
         layerManager.deactivateAll()
+        pendingLayerTaps.removeAll()
         invalidateAllWhileHeldTimers()
         clearTurboState()
 
@@ -166,6 +177,11 @@ public final class MappingEngine {
             return
         }
 
+        // Any other button press means a held layer activator is being used as a hold, not a tap.
+        if pressed {
+            interruptPendingLayerTaps()
+        }
+
         // 5. Handle turbo-active elements (rapid-fire on hold)
         if turboElements.contains(elementName) {
             handleTurboInput(elementName: elementName, pressed: pressed, in: profile)
@@ -182,6 +198,7 @@ public final class MappingEngine {
     /// Cancel pending input and release held outputs on profile changes, stop, or disconnect.
     public func releaseAllHeldKeys() {
         chordDetector.reset()
+        pendingLayerTaps.removeAll()
         let held = Array(heldBindings.values)
         let chords = Array(activeChordActions.values)
         heldBindings.removeAll()
@@ -353,14 +370,36 @@ public final class MappingEngine {
         for layer in profile.layers {
             if case .single(let activatorElement) = layer.activator, activatorElement == elementName {
                 if pressed {
+                    // A new press of this activator counts as using any other held activator.
+                    if !layerManager.isActive(layer.name) {
+                        interruptPendingLayerTaps()
+                    }
                     layerManager.activate(layer.name)
+                    if layer.tapAction != nil, pendingLayerTaps[elementName] == nil {
+                        pendingLayerTaps[elementName] = PendingLayerTap(pressedAt: now(), interrupted: false)
+                    }
                 } else {
                     layerManager.deactivate(layer.name)
+                    if let pending = pendingLayerTaps.removeValue(forKey: elementName),
+                       !pending.interrupted,
+                       let tapAction = layer.tapAction {
+                        let termMs = layer.tapTermMs ?? LayerConfig.defaultTapTermMs
+                        if (now() - pending.pressedAt) * 1000 <= Double(termMs) {
+                            dispatch(tapAction, pressed: true)
+                            dispatch(tapAction, pressed: false)
+                        }
+                    }
                 }
                 return true
             }
         }
         return false
+    }
+
+    private func interruptPendingLayerTaps() {
+        for key in pendingLayerTaps.keys {
+            pendingLayerTaps[key]?.interrupted = true
+        }
     }
 
     // MARK: - Private — Binding Resolution

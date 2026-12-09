@@ -5,7 +5,7 @@ struct MenuBarView: View {
     @ObservedObject var viewModel: AppViewModel
     @Environment(\.openWindow) private var openWindow
     @State private var isHoveringQuit = false
-    @State private var isHoveringRestart = false
+    @State private var isHoveringReload = false
     @State private var pulseConnection = false
 
     var body: some View {
@@ -148,12 +148,12 @@ struct MenuBarView: View {
                         viewModel.restartService()
                     }
                 } label: {
-                    Text("Restart")
-                        .foregroundStyle(isHoveringRestart ? .primary : .secondary)
+                    Text("Reload")
+                        .foregroundStyle(isHoveringReload ? .primary : .secondary)
                         .font(.caption)
                 }
                 .buttonStyle(.plain)
-                .onHover { isHoveringRestart = $0 }
+                .onHover { isHoveringReload = $0 }
                 .help("Reload profiles and restart mapping")
                 .padding(.trailing, 12)
 

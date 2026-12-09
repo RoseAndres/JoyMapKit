@@ -172,6 +172,16 @@ Triggers can use the same action in their `triggers` configuration. A configured
 
 `onPress` (default), `onRelease`, `whileHeld` (with `repeatIntervalMs`), `toggle`
 
+### Press Thresholds
+
+Button bindings count an input as pressed once its value passes 0.1. Analog buttons such as triggers can use a different point, set per element in the profile:
+
+```json
+"pressThresholds": { "Left Trigger": 0.3, "Right Trigger": 0.3 }
+```
+
+A press fires when the value rises above the threshold and releases when it falls back to it or below. Values are clamped to 0–0.99. This applies to triggers used as bindings, including in layers. Triggers set up under `triggers` keep using their own `threshold`.
+
 ## License
 
 MIT. See [LICENSE](LICENSE) for details.

@@ -88,6 +88,16 @@ final class AppViewModel: ObservableObject {
         activeProfileName = nil
     }
 
+    /// Reloads profiles from disk and, if mapping is enabled, replaces the running service
+    /// with a fresh one so profile and config edits take effect without relaunching the app.
+    /// A manually selected profile is cleared; the new service auto-switches as on launch.
+    func restartService() {
+        loadProfiles()
+        guard isEnabled else { return }
+        stopService()
+        startService()
+    }
+
     func requestAccessibility() {
         _ = PermissionChecker.checkAccessibility(prompt: true)
         // Immediately recheck in case it was already granted
